@@ -1,6 +1,7 @@
 # Design of dat
 
-This document describes the target. [ROADMAP.md](ROADMAP.md) lists the steps, and
+This document describes what dat builds first. [VISION.md](VISION.md) shows the
+whole environment. [ROADMAP.md](ROADMAP.md) lists the steps, and
 [README.md](README.md) the commands that exist today.
 
 ## Question
@@ -23,7 +24,7 @@ The restriction serves three purposes at once:
 
 - **Provenance.** The content of an undeclared file cannot enter the result
   unnoticed. The program gets "permission denied".
-- **Caching.** A stored result can be reused, because all file contents that
+- **Caching.** A stored result can be reused, because all files of the user that
   could influence it are known.
 - **Security.** A program or AI agent cannot open files outside its task.
 
@@ -38,8 +39,8 @@ A *project* is one git repository with its data.
 | run record | program, inputs, command, environment, results | SHA-256 of the record | never |
 | label | readable name such as `paper-fig3` | chosen by a person | points to another object |
 
-Files are stored whole. Splitting them into blocks is added only if measurements
-on real data show a worthwhile saving.
+At first, files are stored whole. Pieces ([VISION.md](VISION.md), section 1) follow in
+step 6 of the roadmap.
 
 Run records are small text files kept in the project's git repository under
 `.dat/runs/`. Data stay outside git.
@@ -50,7 +51,7 @@ Run records are small text files kept in the project's git repository under
   "code": {"commit": "...", "modified": false, "program": "sha256:..."},
   "inputs": {"config.in": "sha256:...", "equilibrium.nc": "sha256:..."},
   "environment": {
-    "libraries": {"libnetcdff.so.7": "sha256:..."},
+    "system": "...", "libraries": {"libnetcdff.so.7": "sha256:..."},
     "variables": {"OMP_NUM_THREADS": "16"},
     "ranks": 1, "cpu": "...", "gpu_driver": null
   },
@@ -85,16 +86,18 @@ Each cache belongs to the program that knows when its content is valid.
 |---|---|---|
 | CPU cache, GPU memory | arrays in the inner loop | the program and its compiler |
 | RAM | recently read files | the operating system |
+| RAM layer of the store | recent objects | fx, on behalf of fo or dat |
 | build cache | compiled modules, test results | fo |
 | object cache on SSD | copies of data objects | dat |
 | scratch on ramdisk or SSD | files of a running job | dat, one directory per run |
 | store on hard disk or S3 | kept objects | dat |
 | archive on tape | packed objects | dat |
 
-The build cache stays in fo. It holds many small entries that are valid for one
-compiler and change with every edit, while dat holds few large objects that
-stay valid for years. Both name content by SHA-256, so a common library remains
-possible.
+fo and dat use the same library [fx](https://github.com/lazy-fortran/fx) with
+separate stores and rules. fo holds many small entries that change with every edit.
+dat holds few large objects that stay valid for years. fx writes compiled results
+to disk only when they are used a second time. dat writes results to disk at once,
+because they may have cost days.
 
 ### Promises
 
@@ -127,9 +130,11 @@ A run has the key
 K = SHA-256(command, program, inputs, environment, output names)
 ```
 
-`environment` is the complete entry of the record. If a successful confined run
+`environment` is the complete entry of the record. It includes the processor and
+the version of the installed system, so a result is reused only on equal machines. A
+project can loosen this. If a successful confined run
 with the same key exists, dat offers its results instead of computing them again.
-Failed and unconfined runs are never reused.
+Failed and unconfined runs and runs with network access are never reused.
 
 ### Keeping or recomputing
 
@@ -143,6 +148,33 @@ with the storage price `p` per size and time, the size `S`, the storage time
 `T`, the expected number of later uses `n` and the cost `c` of one run. dat knows
 `S` and the run time. The project sets `p`, `T`, `n` and the price of compute
 time. dat lists candidates only among runs that were repeated successfully.
+
+## Live results
+
+`dat watch` keeps results current in the background, as Gremlin in fo does for tests.
+[VISION.md](VISION.md), sections 6 and 7, describes the behaviour. The settings are part of
+the project:
+
+```toml
+[watch]
+build  = "fo build"    # after a change of the source
+before = "fo test"     # run results only for tested programs
+auto   = "5 min"       # compute stale results alone up to this run time
+idle   = true          # background work without a change
+
+[budget.background]
+cores  = 8
+memory = "32 GB"
+```
+
+- A stale result with a longer expected run time is listed and waits for a person.
+- The expected run time comes from earlier records of the same program.
+- Background work runs in a control group with low weight and is paused for
+  interactive work.
+- fo and dat take their processors from one pool in fx, so that they never overload
+  the machine together.
+- `dat status` shows current, stale, running and waiting results, for people as text and
+  for agents as JSON.
 
 ## Network
 
@@ -237,26 +269,27 @@ of its inputs. Only a person can lower it, and the record names that person.
 - Confinement does not hide the time, the processor or the existence and size of
   files from a program. A reused result is one valid result of these inputs, not proof that the program always
   gives the same numbers.
-- dat is not a scheduler, file system, package manager, replacement for git or AI
+- dat orders its own background work on one machine. On clusters it uses Slurm.
+- dat is not a file system, package manager, replacement for git or AI
   assistant. It uses the existing ones.
 
 ## Structure
 
-dat is one command without a central server. The proxy for agents runs only during
-their session. dat is written in Python with the standard library and calls git,
-rclone and ssh, on clusters also Slurm. Encryption uses an external program, and
-eLabFTW is an optional export.
+dat is one command without a central server. `dat watch` and the proxy for agents run
+only while they are used. The new commands are written in Fortran on fx, which already
+has the store, the cache of results, the dependency graph and file watching. The present
+Python commands stay until they are replaced. dat calls git, rclone and ssh, on clusters
+also Slurm. Encryption uses an external program, and eLabFTW is an optional export.
 
 | Module | Task |
 |---|---|
-| objects | hash, store, verify |
+| objects | rules for the store of fx |
 | runs | record, repeat, trace |
 | confine | restrict files and network |
+| watch | find stale results, order background work |
 | places | caches, transfers, archive, Slurm |
 | policy | people, programs, labels |
 | export | eLabFTW, [RO-Crate](https://www.researchobject.org/ro-crate/) |
 
-A Fortran core that shares the store of fo is considered once the record format
-has proved itself. The format is independent of the language and of the operating
-system. Logos, the planned Fortran operating system of this organisation, can
+The record format is independent of the language and of the operating system. Logos, the planned Fortran operating system of this organisation, can
 later serve as a stricter place to run a job.

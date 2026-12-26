@@ -9,7 +9,10 @@ already in use.
 | Command | State |
 |---|---|
 | `dat pull`, `dat commit`, `dat push` | available, described below |
-| `dat run`, `dat repeat`, `dat trace` and access policies | planned, see [DESIGN.md](DESIGN.md) and [ROADMAP.md](ROADMAP.md) |
+| `dat run`, `dat repeat`, `dat trace`, `dat watch` and access policies | planned |
+
+[VISION.md](VISION.md) shows the destination, [DESIGN.md](DESIGN.md) what is built first,
+[ROADMAP.md](ROADMAP.md) the order.
 
 **`dat push` can skip results.** It copies every run into the same `DAT_DATA`
 directory and never overwrites. If a file name already exists there, the new
