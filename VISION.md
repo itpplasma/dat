@@ -297,7 +297,9 @@ State in December 2026:
 
 | Part | State |
 |---|---|
-| store, RAM layer above disk, action cache, graph, watching | in use by fo |
+| store | in use by fo and dat |
+| RAM layer above disk, action cache, graph, watching | in use by fo |
+| complete runs stored by hash, listed and restored | in use by dat |
 | Gremlin for tests | in use |
 | pool of one machine | in fo for Gremlin only, to be shared through fx |
 | shared store for compiled code over the network | in use by fo |
