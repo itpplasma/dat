@@ -304,7 +304,8 @@ Logos thus consists of a kernel and a base above it, and the base also runs on L
 ```text
 fo        dat        Forty, FortShell, other programs
 -----------------------------------------------------
-base: store, names, tasks, places, budgets       fx
+base: tasks, places, budgets                     fx
+      store, names, tables                       now in fx, later its own library
 -----------------------------------------------------
 system module for Linux     system module for Logos
 Linux                       Logos kernel
@@ -313,7 +314,8 @@ Linux                       Logos kernel
 The system module is the only part that differs: files or disk blocks, starting and confining a program, memory, network, clock.
 It has two implementations with the same tests. fo and dat do not know on which one they run, and are programs on the
 base, not parts of the operating system. Base and kernel stay in separate repositories, because the base has users without
-the kernel. The interface between them has a version.
+the kernel. The store with its tables is a program on both systems and never part of a kernel
+([design](https://github.com/lazy-fortran/logos/blob/main/STORE.md)). The interface between them has a version.
 
 Logos appears in three forms:
 
