@@ -7,9 +7,9 @@ where they are needed next. A person, a terminal and an AI agent see the same st
 follow the same rules.
 
 Several projects build this together. *fo* compiles and tests Fortran code. *dat* runs the
-finished programs, records where results come from and manages the data. *Logos* is a small
+finished programs, records where results come from and manages the data. *Logos* is an
 operating system in development whose every part can be checked, starting from its first
-machine code. Section 12 lists all owners.
+machine code, and which follows the same ideas from the kernel up. Section 12 lists all owners.
 
 This document is the destination. [DESIGN.md](DESIGN.md) describes what dat builds first
 and [ROADMAP.md](ROADMAP.md) the order.
@@ -247,7 +247,7 @@ The rule is 3-2-1-1-0: three copies, two kinds of media, one elsewhere, one that
 changed, zero errors in test restores.
 
 Source code stays in git, large files outside. git-LFS and existing HDF5, NetCDF and Zarr
-files are read as they are. There is no new file format and no new file system.
+files are read as they are. dat adds no new file format and no new file system.
 
 ## 10. Saved state
 
@@ -287,11 +287,11 @@ There is no second memory and no second system of rights.
 | compile, test, Gremlin | 5, 6 | [fo](https://github.com/lazy-fortran/fo) |
 | store, RAM layer, action cache, graph, watching, [pool of one machine](https://github.com/lazy-fortran/fx/issues/113), [large objects](https://github.com/lazy-fortran/fx/issues/114) | 1, 2, 5, 7 | [fx](https://github.com/lazy-fortran/fx) |
 | runs, live results, data layers, copies, access, saved state on Linux | 2, 4-7, 9, 10 | dat |
-| parallel language features | 8 | [ffc](https://github.com/lazy-fortran/ffc) |
+| parallel language features, the compiler for Linux and Logos | 8 | [ffc](https://github.com/lazy-fortran/ffc) |
 | [what a person sees](https://github.com/lazy-fortran/fortshell/issues/9) | 6 | [FortShell](https://github.com/lazy-fortran/fortshell) |
 | [voice](https://github.com/lazy-fortran/forthost/issues/5), agents in applications | 11 | [forthost](https://github.com/lazy-fortran/forthost) |
 | assistant | 11 | [Forty](https://github.com/lazy-fortran/forty) |
-| checked operating system, saved state of the whole system | 10 | Logos |
+| [operating system](https://github.com/lazy-fortran/logos/blob/main/OS.md): rights, budgets, branches, saved state of the whole system, GPU, Linux programs | 7, 10, 11 | Logos |
 
 State in December 2026:
 
@@ -311,6 +311,7 @@ State in December 2026:
 
 - **No invisible network.** Programs see when they leave the machine.
 - **No automatic deletion of what cannot be proved to be reproducible.**
-- **No replacement for git, Slurm, HDF5 or the file system.**
+- **No replacement for git, Slurm, HDF5 or the file system on Linux.** Only Logos keeps the store directly
+  on the disk.
 - **No required central server.** One user on one laptop gets the full benefit.
 - **Each part is useful alone.** The vision may take years, and each step has to pay for itself.
