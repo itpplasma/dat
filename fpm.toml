@@ -19,8 +19,8 @@ implicit-external = false
 source-form = "free"
 
 [dependencies]
-fx = { git = "https://github.com/lazy-fortran/fx.git", rev = "9200262d01f9a67edcf1a4bc4aac89317a35b65c" }
-fortstd = { git = "https://github.com/lazy-fortran/fortstd.git", rev = "b4fd5052207c8229775782816e6138fcbf94fa1b" }
+fx = { git = "https://github.com/lazy-fortran/fx.git", rev = "458ba483c22d1699305a220e936b234478ec5b59" }
+fortstd = { git = "https://github.com/lazy-fortran/fortstd.git", rev = "e5bd1bdcabea8c1adf078aa4ecb78d6529d586fc" }
 
 [[executable]]
 name = "dat"
