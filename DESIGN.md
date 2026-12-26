@@ -178,7 +178,8 @@ memory = "32 GB"
 
 ## Network
 
-Access to another machine is always a visible operation with a time limit:
+In the [model](MODEL.md), another machine is a further place. dat starts with explicit operations, each with a time
+limit:
 
 - fetch or store an object by its hash
 - submit a job and ask for its state
@@ -186,8 +187,8 @@ Access to another machine is always a visible operation with a time limit:
 
 Objects never change and their name proves their content. An interrupted transfer
 is therefore repeated safely, and a copy from an untrusted server is checked on
-arrival. Remote data are never presented as local files, because a program could
-then not tell a memory access from a slow or failed transfer.
+arrival. A run gets its inputs completely before it starts, so a slow or broken link never hangs a running
+program. A mounted folder that fetches on access comes later, for complete objects and with a time limit.
 
 Transfers use rclone and ssh. Jobs go to Slurm.
 

@@ -54,14 +54,17 @@ measurably slow interactive work.
 ## 4. Places and caches
 
 - [ ] named places: scratch, cache, store, archive ([#1](https://github.com/lazy-fortran/dat/issues/1))
-- [ ] `dat probe`: measured latency and bandwidth, choice of the fastest source
 - [ ] automatic removal of cached copies that have a verified kept copy
 - [ ] ramdisk as scratch
 - [ ] Slurm jobs, with the restriction on every MPI rank
 - [ ] packing of small files for tape and network
 - [ ] fetch in advance for the next runs
+- [ ] description of places and links with measured latency, bandwidth, price and failure rate (`dat probe`), in fx
+- [ ] choice of source and place by [cost](MODEL.md#4-cost), with `dat where` for the reason
+- [ ] proposal to keep, recompute or copy by the [cost of storage, use and loss](MODEL.md#6-keep-recompute-protect)
 
-Done when a full cache can be deleted at any time without losing a result.
+Done when a full cache can be deleted at any time without losing a result, a run continues with another copy after its
+source is switched off, and estimated times agree with measured ones within a factor of two.
 
 ## 5. People and agents
 

@@ -11,7 +11,7 @@ already in use.
 | `dat commit`, `dat push`, `dat list`, `dat pull` | available, described below |
 | `dat run`, `dat repeat`, `dat trace`, `dat watch` and access policies | planned |
 
-[VISION.md](VISION.md) shows the destination, [DESIGN.md](DESIGN.md) what is built first,
+[VISION.md](VISION.md) shows the destination, [MODEL.md](MODEL.md) the common model for data and computing, [DESIGN.md](DESIGN.md) what is built first,
 [ROADMAP.md](ROADMAP.md) the order.
 
 ## Install
