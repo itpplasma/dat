@@ -91,9 +91,10 @@ Movement between the layers:
 - **Caches are expendable.** Every cached copy can be erased at any time, because a kept object
   or a recipe exists.
 
-Within one machine the layers are invisible. Between machines every transfer is a visible
-operation with a time limit and an error. Remote method calls that looked local failed
-because of this difference, and so do network drives that hang a program.
+The network is one more link between layers and not a border. Programs do not name the place of their data.
+Place, age and cost can be looked up at any time, and a broken link gives an answer within a time limit instead of
+a program that hangs. [MODEL.md](MODEL.md) describes the common model for storage, computing, failures and
+cost.
 
 ## 3. Four structures, four savings
 
@@ -119,6 +120,8 @@ recompute   otherwise
 ```
 
 (price of storage `p`, size `S`, time `T`, expected uses `n`, cost of one run `c`)
+
+[MODEL.md](MODEL.md#6-keep-recompute-protect) extends this by waiting, copies and the damage of a loss.
 
 - small and expensive to compute: keep on a fast layer
 - large and cheap to compute: keep the recipe
@@ -285,7 +288,7 @@ There is no second memory and no second system of rights.
 | Part | Section | Project |
 |---|---|---|
 | compile, test, Gremlin | 5, 6 | [fo](https://github.com/lazy-fortran/fo) |
-| store, RAM layer, action cache, graph, watching, [pool of one machine](https://github.com/lazy-fortran/fx/issues/113), [large objects](https://github.com/lazy-fortran/fx/issues/114) | 1, 2, 5, 7 | [fx](https://github.com/lazy-fortran/fx) |
+| [model](MODEL.md) of places and links, store, RAM layer, action cache, graph, watching, [pool of one machine](https://github.com/lazy-fortran/fx/issues/113), [large objects](https://github.com/lazy-fortran/fx/issues/114) | 1, 2, 5, 7 | [fx](https://github.com/lazy-fortran/fx) |
 | runs, live results, data layers, copies, access, saved state on Linux | 2, 4-7, 9, 10 | dat |
 | parallel language features, the compiler for Linux and Logos | 8 | [ffc](https://github.com/lazy-fortran/ffc) |
 | [what a person sees](https://github.com/lazy-fortran/fortshell/issues/9) | 6 | [FortShell](https://github.com/lazy-fortran/fortshell) |
@@ -309,7 +312,8 @@ State in December 2026:
 
 ## 13. Limits set on purpose
 
-- **No invisible network.** Programs see when they leave the machine.
+- **No hidden cost or failure.** The place is chosen by the system, but time, cost, age and failure can always be seen
+  ([MODEL.md](MODEL.md)).
 - **No automatic deletion of what cannot be proved to be reproducible.**
 - **No replacement for git, Slurm, HDF5 or the file system on Linux.** Only Logos keeps the store directly
   on the disk.
