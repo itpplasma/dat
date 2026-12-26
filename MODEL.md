@@ -293,7 +293,7 @@ Nearly everything of daily use is therefore possible on Linux and is built there
 | [fo](https://github.com/lazy-fortran/fo) | code: building and testing |
 | dat | everything else that is run or kept: runs, data, places, rights |
 | [Forty](https://github.com/lazy-fortran/forty) and [FortShell](https://github.com/lazy-fortran/fortshell) | talking to both and seeing results. All of it also works in a terminal and through MCP |
-| [Logos](https://github.com/lazy-fortran/logos/blob/main/OS.md) | the same as a complete system |
+| [Logos](https://github.com/lazy-fortran/logos/blob/main/DESIGN.md) | the same as a complete system |
 
 Below them lies [fx](https://github.com/lazy-fortran/fx), a library with this model and one resident process per user and
 machine. It holds the store, the queue and the budgets, so that fo and dat do not compete. It is not a product with
@@ -315,7 +315,7 @@ The system module is the only part that differs: files or disk blocks, starting 
 It has two implementations with the same tests. fo and dat do not know on which one they run, and are programs on the
 base, not parts of the operating system. Base and kernel stay in separate repositories, because the base has users without
 the kernel. The store with its tables is a program on both systems and never part of a kernel
-([design](https://github.com/lazy-fortran/logos/blob/main/STORE.md)). The interface between them has a version.
+([design](https://github.com/lazy-fortran/logos/blob/main/design/STORE.md)). The interface between them has a version.
 
 Logos appears in three forms:
 
