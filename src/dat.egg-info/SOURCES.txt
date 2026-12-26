@@ -1,0 +1,14 @@
+LICENSE
+README.md
+pyproject.toml
+src/dat/__init__.py
+src/dat/dat.py
+src/dat/draft.py
+src/dat/journal.py
+src/dat.egg-info/PKG-INFO
+src/dat.egg-info/SOURCES.txt
+src/dat.egg-info/dependency_links.txt
+src/dat.egg-info/entry_points.txt
+src/dat.egg-info/requires.txt
+src/dat.egg-info/top_level.txt
+tests/test_dat.py
