@@ -26,7 +26,9 @@ block range   pieces addressed by position
 object        a piece addressed by its hash
 ```
 
-These are four views of one set of pieces, not four storage systems on top of each other.
+These are four views of one set of pieces, not four storage systems on top of each other. Tables with SQL, key and value, arrays
+and search by words and meaning are further views of the same pieces
+([one store, many views](https://github.com/lazy-fortran/logos/blob/main/design/STORE.md#one-store-many-views)).
 Three identities stay apart:
 
 | Identity | Example | Property |
@@ -281,7 +283,8 @@ The text an agent can hold at once is a small, fast memory layer with the same r
 
 A summary may replace its source only if a link leads back to it. The agent works in the same
 store, with the same records and under the same policy as a person, usually with fewer rights.
-There is no second memory and no second system of rights.
+There is no second memory and no second system of rights. It finds passages with their source and age through the
+[search](https://github.com/lazy-fortran/logos/blob/main/design/STORE.md#search) of the store.
 
 ## 12. Owners
 
@@ -294,7 +297,7 @@ There is no second memory and no second system of rights.
 | [what a person sees](https://github.com/lazy-fortran/fortshell/issues/9) | 6 | [FortShell](https://github.com/lazy-fortran/fortshell) |
 | [voice](https://github.com/lazy-fortran/forthost/issues/5), agents in applications | 11 | [forthost](https://github.com/lazy-fortran/forthost) |
 | assistant | 11 | [Forty](https://github.com/lazy-fortran/forty) |
-| [operating system](https://github.com/lazy-fortran/logos/blob/main/OS.md): rights, budgets, branches, saved state of the whole system, GPU, Linux programs | 7, 10, 11 | Logos |
+| [operating system](https://github.com/lazy-fortran/logos/blob/main/DESIGN.md): rights, budgets, branches, saved state of the whole system, GPU, Linux programs | 7, 10, 11 | Logos |
 
 State in December 2026:
 
