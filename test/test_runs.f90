@@ -50,7 +50,7 @@ contains
         call write_file('out.nc', 'second result')
         call test_assert_equal_int(s, 0, dat('push'), kind//': push 2')
         second = last_run()
-        call test_assert(s, first /= second, kind//': each run has its own name')
+        call test_assert(s, first < second, kind//': names follow the time')
         call test_assert_equal_int(s, 0, dat('list'), kind//': list')
         call cache_dir(root//'/elsewhere')
         call go_to(root//'/elsewhere')
@@ -156,6 +156,7 @@ contains
         call test_assert_equal_int(s, 1, dat('push'), 'missing storage')
         call unfinished(root, 'missing storage')
         call equal('(absent)', root//'/unmounted', 'the storage is not created')
+        call test_assert_equal_int(s, 1, dat('list'), 'list of a missing storage')
 
         root = new_sandbox('no-remote')
         call set_variable('DAT_DATA', 'no-such-remote-of-dat:data')

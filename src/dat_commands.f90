@@ -313,17 +313,21 @@ contains
             time(1:2)//':'//time(3:4)//':'//time(5:6)
     end function now
 
-    !! Date, time and a random number, for example 20261224-180000-3f9a1c.
+    !! Date, time and six hexadecimal digits, milliseconds and a random number,
+    !! for example 20261224-180000-0f9a1c. The names sort by time.
     function new_run_name() result(name)
         character(len=22) :: name
         character(len=8) :: day
         character(len=10) :: time
+        integer :: milliseconds
         real :: x
 
         call random_init(repeatable=.false., image_distinct=.true.)
         call random_number(x)
         call date_and_time(date=day, time=time)
-        write (name, '(a,"-",a,"-",z6.6)') day, time(1:6), int(x*16.0**6)
+        read (time(8:10), '(i3)') milliseconds
+        write (name, '(a,"-",a,"-",2z3.3)') day, time(1:6), milliseconds, &
+            int(x*16.0**3)
         name = lower_hex(name)
     end function new_run_name
 

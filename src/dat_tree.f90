@@ -6,6 +6,7 @@ module dat_tree
     use fx_immutable_store, only: immutable_store_t, immutable_store_init, &
         immutable_store_hash_file, immutable_store_put_blob, &
         immutable_tree_entry_t, IMMUTABLE_OK, IMMUTABLE_IO_ERROR, &
+        IMMUTABLE_INVALID, &
         IMMUTABLE_BLOB, IMMUTABLE_TREE, IMMUTABLE_MATERIALIZE_AUTO
     use fx_immutable_tree, only: immutable_store_put_tree, &
         immutable_store_materialize_tree
@@ -67,11 +68,8 @@ contains
         end if
         allocate (file_ids(n_files))
         do i = 1, n_files
-            call store_file(store, batch, trim(files(i)), file_ids(i), ierr)
-            if (ierr == IMMUTABLE_OK) cycle
-            error = 'cannot store '//trim(files(i))//' (unreadable, changed '// &
-                'meanwhile, or no space in '//store_root//')'
-            exit
+            call store_file(store, batch, trim(files(i)), file_ids(i), error)
+            if (len(error) > 0) exit
         end do
         if (len(error) == 0) then
             call immutable_batch_commit(store, batch, ierr)
@@ -82,21 +80,31 @@ contains
         call immutable_batch_end(batch)
     end subroutine tree_store
 
-    subroutine store_file(store, batch, path, id, ierr)
+    subroutine store_file(store, batch, path, id, error)
         type(immutable_store_t), intent(in) :: store
         type(immutable_batch_t), intent(inout) :: batch
         character(len=*), intent(in) :: path
         character(len=HASH_LEN), intent(out) :: id
-        integer, intent(out) :: ierr
+        character(len=:), allocatable, intent(out) :: error
+        integer :: ierr
 
+        error = ''
+        call immutable_store_hash_file(path, id, ierr)
+        if (ierr /= IMMUTABLE_OK) then
+            error = 'cannot read '//path
+            return
+        end if
         ! The batch does not follow links. A linked file is stored by content.
         if (is_link(path)) then
             call immutable_store_put_blob(store, path, id, ierr)
-            return
-        end if
-        call immutable_store_hash_file(path, id, ierr)
-        if (ierr == IMMUTABLE_OK) &
+        else
             call immutable_batch_put_file(store, batch, path, id, ierr)
+        end if
+        if (ierr == IMMUTABLE_INVALID) then
+            error = path//' changed while it was stored. Push after the program ended'
+        else if (ierr /= IMMUTABLE_OK) then
+            error = 'cannot write '//path//' to the store '//trim(store%root_dir)
+        end if
     end subroutine store_file
 
     !! Directories refer to their entries by hash, so the deepest come first.

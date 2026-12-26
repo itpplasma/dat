@@ -1,7 +1,6 @@
 module dat_place
     !! The long-term storage: a directory, or an rclone remote. Both have the
     !! same layout, .dat/store for the files and .dat/runs for the run records.
-    use, intrinsic :: iso_fortran_env, only: output_unit
     use dat_system, only: make_read_only
     use dat_tree, only: tree_store, tree_restore
     use fx_cache_fs, only: cache_ensure_dir, cache_unlink
@@ -10,7 +9,7 @@ module dat_place
         immutable_store_put_blob, immutable_store_materialize_blob, &
         immutable_tree_entry_t, IMMUTABLE_OK, IMMUTABLE_TREE, &
         IMMUTABLE_MATERIALIZE_COPY
-    use fx_proc, only: proc_exec_silent, proc_file_read, proc_file_write, &
+    use fx_proc, only: proc_exec, proc_result_t, proc_file_read, proc_file_write, &
         proc_path_is_dir, proc_scan_files, proc_tmpfile
     implicit none
     private
@@ -55,6 +54,10 @@ contains
         base = environment('XDG_CACHE_HOME')
         if (len(base) == 0) base = environment('HOME')//'/.cache'
         place%cache = base//'/dat'
+        if (place%remote) return
+        ! A missing storage is more often an unmounted disk than a new one.
+        if (.not. proc_path_is_dir(place%root)) error = 'the storage '// &
+            place%root//' does not exist (DAT_DATA)'
     end subroutine place_open
 
     function environment(name) result(value)
@@ -85,6 +88,7 @@ contains
         character(len=*), intent(in) :: path, dest
         character(len=:), allocatable, intent(out) :: error
         character(len=ARG_LEN) :: args(7)
+        integer :: code
 
         args(1) = 'copy'
         args(2) = '--immutable'
@@ -93,7 +97,8 @@ contains
         args(5) = '--create-empty-src-dirs'
         args(6) = below(place, '/'//path)
         args(7) = dest
-        call run_rclone(args, error)
+        call run_rclone(args, error, code)
+        if (code == NO_DIRECTORY) error = 'no directory '//path//' in '//place%root
     end subroutine place_copy_in
 
     !! Store a directory. A remote is filled from a local store that stays in
@@ -381,13 +386,6 @@ contains
         integer :: ierr
 
         error = ''
-        if (.not. place%remote) then
-            ! A missing storage is more often an unmounted disk than a new one.
-            if (.not. proc_path_is_dir(place%root)) then
-                error = 'the storage '//place%root//' does not exist (DAT_DATA)'
-                return
-            end if
-        end if
         call cache_ensure_dir(store_root(place, run), ierr)
         if (ierr == 0) call immutable_store_init(files, store_root(place, run), ierr)
         if (ierr /= 0) error = 'cannot write '//store_root(place, run)
@@ -447,17 +445,23 @@ contains
         character(len=:), allocatable, intent(out) :: error
         integer, intent(out), optional :: exit_code
         character(len=ARG_LEN) :: argv(size(args) + 1)
-        integer :: code
+        type(proc_result_t) :: result
 
         error = ''
         argv(1) = 'rclone'
         argv(2:) = args
-        flush (output_unit)
-        call proc_exec_silent(argv, size(argv), code)
-        if (present(exit_code)) exit_code = code
-        if (code == 0) return
-        error = 'rclone '//trim(args(1))//' failed'
-        if (code == 127) error = 'rclone is not installed'
+        call proc_exec(argv, size(argv), result)
+        if (present(exit_code)) exit_code = result%exit_code
+        if (result%exit_code == 0) return
+        if (result%exit_code == 127) then
+            error = 'rclone is not installed'
+        else if (index(result%stderr_text, 'immutable file modified') > 0) then
+            error = 'files that exist already differ and were not changed:'// &
+                new_line('a')//trim(result%stderr_text)
+        else
+            error = 'rclone '//trim(args(1))//' failed:'//new_line('a')// &
+                trim(result%stderr_text)
+        end if
     end subroutine run_rclone
 
 end module dat_place

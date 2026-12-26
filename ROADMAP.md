@@ -8,7 +8,7 @@ Each step is useful by itself. [DESIGN.md](DESIGN.md) explains the terms and
 - [x] store results by hash in the store of [fx](https://github.com/lazy-fortran/fx), so that
       two runs with equal file names are both kept
 - [x] make `dat push` and `dat pull` fail if any file was not copied
-- [x] start a new notebook entry for each new run in the same directory
+- [x] start a new entry in the laboratory notebook eLabFTW for each new run
 - [x] make eLabFTW optional
 - [x] write dat completely in Fortran
 
