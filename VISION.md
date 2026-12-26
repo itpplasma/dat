@@ -7,7 +7,7 @@ where they are needed next. A person, a terminal and an AI agent see the same st
 follow the same rules.
 
 Several projects build this together. *fo* compiles and tests Fortran code. *dat* runs the
-finished programs, records where results come from and manages the data. *Logos* is an
+finished programs, records where results come from and manages the data. *FortOS* is an
 operating system in development whose every part can be checked, starting from its first
 machine code, and which follows the same ideas from the kernel up. Section 12 lists all owners.
 
@@ -28,7 +28,7 @@ object        a piece addressed by its hash
 
 These are four views of one set of pieces, not four storage systems on top of each other. Tables with SQL, key and value, arrays
 and search by words and meaning are further views of the same pieces
-([one store, many views](https://github.com/lazy-fortran/logos/blob/main/design/STORE.md#one-store-many-views)).
+([one store, many views](https://github.com/lazy-fortran/fortos/blob/main/design/STORE.md#one-store-many-views)).
 Three identities stay apart:
 
 | Identity | Example | Property |
@@ -267,7 +267,7 @@ the disk.
 
 On Linux, CRIU can do this for programs on one machine. GPU memory, connections to other
 machines and files changed since then need separate treatment. dat can use CRIU for long runs.
-In Logos it becomes a property of the whole system: memory is the fastest layer of the store,
+In FortOS it becomes a property of the whole system: memory is the fastest layer of the store,
 and a power failure loses the time since the last image.
 
 ## 11. The same ideas for AI agents
@@ -284,7 +284,7 @@ The text an agent can hold at once is a small, fast memory layer with the same r
 A summary may replace its source only if a link leads back to it. The agent works in the same
 store, with the same records and under the same policy as a person, usually with fewer rights.
 There is no second memory and no second system of rights. It finds passages with their source and age through the
-[search](https://github.com/lazy-fortran/logos/blob/main/design/STORE.md#search) of the store.
+[search](https://github.com/lazy-fortran/fortos/blob/main/design/STORE.md#search) of the store.
 
 ## 12. Owners
 
@@ -293,11 +293,11 @@ There is no second memory and no second system of rights. It finds passages with
 | compile, test, Gremlin | 5, 6 | [fo](https://github.com/lazy-fortran/fo) |
 | [model](MODEL.md) of places and links, store, RAM layer, action cache, graph, watching, [pool of one machine](https://github.com/lazy-fortran/fx/issues/113), [large objects](https://github.com/lazy-fortran/fx/issues/114) | 1, 2, 5, 7 | [fx](https://github.com/lazy-fortran/fx) |
 | runs, live results, data layers, copies, access, saved state on Linux | 2, 4-7, 9, 10 | dat |
-| parallel language features, the compiler for Linux and Logos | 8 | [ffc](https://github.com/lazy-fortran/ffc) |
+| parallel language features, the compiler for Linux and FortOS | 8 | [ffc](https://github.com/lazy-fortran/ffc) |
 | [what a person sees](https://github.com/lazy-fortran/fortshell/issues/9) | 6 | [FortShell](https://github.com/lazy-fortran/fortshell) |
 | [voice](https://github.com/lazy-fortran/forthost/issues/5), agents in applications | 11 | [forthost](https://github.com/lazy-fortran/forthost) |
 | assistant | 11 | [Forty](https://github.com/lazy-fortran/forty) |
-| [operating system](https://github.com/lazy-fortran/logos/blob/main/DESIGN.md): rights, budgets, branches, saved state of the whole system, GPU, Linux programs | 7, 10, 11 | Logos |
+| [operating system](https://github.com/lazy-fortran/fortos/blob/main/DESIGN.md): rights, budgets, branches, saved state of the whole system, GPU, Linux programs | 7, 10, 11 | FortOS |
 
 State in December 2026:
 
@@ -318,7 +318,7 @@ State in December 2026:
 - **No hidden cost or failure.** The place is chosen by the system, but time, cost, age and failure can always be seen
   ([MODEL.md](MODEL.md)).
 - **No automatic deletion of what cannot be proved to be reproducible.**
-- **No replacement for git, Slurm, HDF5 or the file system on Linux.** Only Logos keeps the store directly
+- **No replacement for git, Slurm, HDF5 or the file system on Linux.** Only FortOS keeps the store directly
   on the disk.
 - **No required central server.** One user on one laptop gets the full benefit.
 - **Each part is useful alone.** The vision may take years, and each step has to pay for itself.

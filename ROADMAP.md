@@ -88,5 +88,5 @@ site or obtain a key.
 
 - dropping reproducible results without asking
 - saved state of running programs with CRIU
-- Logos as a place to run a job, once it can start a program built by its own
+- FortOS as a place to run a job, once it can start a program built by its own
   compiler
