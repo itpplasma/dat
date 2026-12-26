@@ -1,0 +1,37 @@
+# Builds dat and runs its tests with the compiler of the runner. A container and
+# a build of fo would take longer than the tests.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      FPM_VERSION: 0.13.0
+      FPM_SHA256: 2e50a8649ac4136b9cf6b63c5d1b01adf26c02eedc18f32e16261c0ce655d46d
+      FPM_FC: gfortran-14
+      FPM_CC: gcc-14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tools
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/fpm" \
+            "https://github.com/fortran-lang/fpm/releases/download/v$FPM_VERSION/fpm-$FPM_VERSION-linux-x86_64-gcc-12"
+          echo "$FPM_SHA256  $RUNNER_TEMP/fpm" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/fpm"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends rclone > /dev/null
+      - name: Test
+        run: |
+          "$RUNNER_TEMP/fpm" build --tests
+          "$RUNNER_TEMP/fpm" test

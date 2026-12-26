@@ -1,0 +1,28 @@
+name = "dat"
+version = "0.2.0"
+license = "MIT"
+author = "Christopher Albert"
+maintainer = "albert@tugraz.at"
+copyright = "Copyright 2026, Christopher Albert"
+description = "Record, store and restore the results of computations"
+
+[build]
+auto-executables = false
+auto-tests = true
+
+[install]
+library = false
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[dependencies]
+fx = { git = "https://github.com/lazy-fortran/fx.git", rev = "9200262d01f9a67edcf1a4bc4aac89317a35b65c" }
+fortstd = { git = "https://github.com/lazy-fortran/fortstd.git", rev = "b4fd5052207c8229775782816e6138fcbf94fa1b" }
+
+[[executable]]
+name = "dat"
+source-dir = "app"
+main = "main.f90"

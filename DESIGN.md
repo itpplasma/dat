@@ -276,12 +276,28 @@ of its inputs. Only a person can lower it, and the record names that person.
 ## Structure
 
 dat is one command without a central server. `dat watch` and the proxy for agents run
-only while they are used. The new commands are written in Fortran on fx, which already
-has the store, the cache of results, the dependency graph and file watching. The present
-Python commands stay until they are replaced. dat calls git, rclone and ssh, on clusters
-also Slurm. Encryption uses an external program, and eLabFTW is an optional export.
+only while they are used.
 
-| Module | Task |
+dat is written completely in Fortran. It builds on the library
+[fx](https://github.com/lazy-fortran/fx), which has the store of files by hash, the cache of
+results, the dependency graph and file watching. Functions of Linux are called through
+`bind(c)`, the C interface of Fortran. fx itself contains some C for the operating system. dat starts rclone and curl as
+separate programs, later also git, ssh and, on clusters, Slurm. Encryption uses an external
+program, and eLabFTW is an optional export.
+
+The storage `DAT_DATA` contains
+
+```text
+.dat/store/blobs/   files, named by their hash
+.dat/store/trees/   directories: names, hashes and modes of their entries
+.dat/runs/          one record per pushed run: metadata.json and the hash of its directory
+```
+
+`dat push` writes the record last, so a listed run is complete.
+
+Tasks when all steps of the roadmap are done:
+
+| Part | Task |
 |---|---|
 | objects | rules for the store of fx |
 | runs | record, repeat, trace |

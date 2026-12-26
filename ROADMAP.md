@@ -3,15 +3,16 @@
 Each step is useful by itself. [DESIGN.md](DESIGN.md) explains the terms and
 [VISION.md](VISION.md) the destination.
 
-## 1. Safe storage
+## 1. Safe storage (done)
 
-- [ ] store results by hash in the store of [fx](https://github.com/lazy-fortran/fx), so that
+- [x] store results by hash in the store of [fx](https://github.com/lazy-fortran/fx), so that
       two runs with equal file names are both kept
-- [ ] make `dat push` and `dat pull` fail if any file was not copied
-- [ ] start a new notebook entry for each new run in the same directory
-- [ ] make eLabFTW optional at installation
+- [x] make `dat push` and `dat pull` fail if any file was not copied
+- [x] start a new entry in the laboratory notebook eLabFTW for each new run
+- [x] make eLabFTW optional
+- [x] write dat completely in Fortran
 
-Done when two runs that both write `out.nc` can be restored completely.
+Two runs that both write `out.nc` can be restored completely.
 
 ## 2. Recorded runs
 
