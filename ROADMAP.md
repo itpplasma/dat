@@ -18,7 +18,8 @@ Two runs that both write `out.nc` can be restored completely.
 
 - [ ] `dat run` with declared inputs and outputs
 - [ ] run records in `.dat/runs/`, also for failed runs
-- [ ] file restriction with Landlock, network off
+- [ ] file restriction and network off through the [system interface](https://github.com/lazy-fortran/fortstd/blob/main/SYSTEM.md), first with Landlock on
+      Linux. On macOS dat records the run and reports that files are not restricted
 - [ ] `dat trace <file>`: the run, code and inputs behind a file
 - [ ] `dat repeat <run>`: compare identical or within a tolerance
 
