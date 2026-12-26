@@ -308,5 +308,5 @@ Tasks when all steps of the roadmap are done:
 | policy | people, programs, labels |
 | export | eLabFTW, [RO-Crate](https://www.researchobject.org/ro-crate/) |
 
-The record format is independent of the language and of the operating system. Logos, the planned Fortran operating system of this organisation, can
+The record format is independent of the language and of the operating system. FortOS, the planned Fortran operating system of this organisation, can
 later serve as a stricter place to run a job.
