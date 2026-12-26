@@ -311,7 +311,7 @@ system module for Linux     system module for Logos
 Linux                       Logos kernel
 ```
 
-The system module is the only part that differs: files or disk blocks, starting and confining a program, memory, network, clock.
+The system module, the [system interface](https://github.com/lazy-fortran/fortstd/blob/main/SYSTEM.md) of fortstd, is the only part that differs: files or disk blocks, starting and confining a program, memory, network, clock.
 It has two implementations with the same tests. fo and dat do not know on which one they run, and are programs on the
 base, not parts of the operating system. Base and kernel stay in separate repositories, because the base has users without
 the kernel. The store with its tables is a program on both systems and never part of a kernel
