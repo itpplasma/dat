@@ -5,7 +5,9 @@ module dat_test
     use fortstd_string, only: string_t
     use fx_cache_fs, only: cache_ensure_dir
     use fx_proc, only: proc_exec_silent, proc_file_read, proc_file_write, proc_pid
-    use dat_test_ffi, only: c_chdir, c_setenv, c_symlink, c_chmod
+    use dat_test_ffi, only: c_chdir, c_setenv
+    use fortstd_status, only: status_t
+    use fortstd_system, only: file_set_permissions, link_create
     implicit none
     private
 
@@ -30,17 +32,19 @@ contains
 
     subroutine make_link(target_path, link)
         character(len=*), intent(in) :: target_path, link
+        type(status_t) :: status
 
-        if (c_symlink(target_path//c_null_char, link//c_null_char) /= 0) &
-            error stop 'symlink failed'
+        call link_create(target_path, link, status)
+        if (.not. status%ok()) error stop 'symlink failed'
     end subroutine make_link
 
     subroutine set_mode(path, mode)
         character(len=*), intent(in) :: path
         integer, intent(in) :: mode
+        type(status_t) :: status
 
-        if (c_chmod(path//c_null_char, int(mode, c_int)) /= 0) &
-            error stop 'chmod failed'
+        call file_set_permissions(path, mode, status)
+        if (.not. status%ok()) error stop 'chmod failed'
     end subroutine set_mode
 
     !! A new directory with data, run and cache. The test continues in run.

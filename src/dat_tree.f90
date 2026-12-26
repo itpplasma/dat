@@ -1,6 +1,7 @@
 module dat_tree
     !! Stores a directory in a store of fx and restores it.
-    use dat_system, only: is_executable, is_link
+    use dat_system, only: is_link
+    use fortstd_system, only: file_is_program
     use fx_immutable_batch, only: immutable_batch_t, immutable_batch_begin, &
         immutable_batch_put_file, immutable_batch_commit, immutable_batch_end
     use fx_immutable_store, only: immutable_store_t, immutable_store_init, &
@@ -152,7 +153,7 @@ contains
                     n = n + 1
                     entries(n) = tree_entry(files(j), file_ids(j), &
                         IMMUTABLE_BLOB, merge(MODE_PROGRAM, MODE_FILE, &
-                        is_executable(trim(files(j)))))
+                        file_is_program(trim(files(j)))))
                 end do
                 call immutable_store_put_tree(store, entries, dir_ids(i), ierr, &
                     batch)

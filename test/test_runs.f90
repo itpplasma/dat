@@ -1,10 +1,12 @@
 program test_runs
-    use dat_system, only: is_executable
     use dat_test, only: remove_sandboxes, go_to, set_variable, make_link, &
         set_mode, new_sandbox, dat, write_file, read_file, last_run
     use fortstd_test, only: test_suite_t, test_suite_init, test_assert, &
         test_assert_equal_int, test_assert_equal_str, test_suite_summary, &
         test_suite_exit
+    use fortstd_system, only: file_is_program, folder_list
+    use fortstd_status, only: status_t
+    use fortstd_string, only: string_list_t
     use fx_cache_fs, only: cache_ensure_dir
     use fx_proc, only: proc_scan_files
     implicit none
@@ -100,9 +102,9 @@ contains
         call equal('hidden', 'a c/.hidden', kind//': hidden file')
         call equal('linked content', 'linked', kind//': linked file')
         call equal('(absent)', '.dat/own', kind//': own directory')
-        call test_assert(s, is_executable('program'), kind//': program')
-        call test_assert(s, .not. is_executable('linked'), kind//': data')
-        call test_assert(s, is_executable('a/b/empty'), kind//': empty directory')
+        call test_assert(s, file_is_program('program'), kind//': program')
+        call test_assert(s, .not. file_is_program('linked'), kind//': data')
+        call test_assert(s, can_be_listed('a/b/empty'), kind//': empty directory')
         call test_assert_equal_int(s, 7, file_count('.'), kind//': nothing else')
     end subroutine whole_directory
 
@@ -272,5 +274,15 @@ contains
         call proc_scan_files(path, files, n, ierr)
         if (ierr /= 0) n = 0
     end function file_count
+
+    logical function can_be_listed(path)
+        character(len=*), intent(in) :: path
+        type(string_list_t) :: names
+        integer, allocatable :: kinds(:)
+        type(status_t) :: status
+
+        call folder_list(path, names, kinds, status)
+        can_be_listed = status%ok()
+    end function can_be_listed
 
 end program test_runs
